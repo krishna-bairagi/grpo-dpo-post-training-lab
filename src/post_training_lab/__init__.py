@@ -1,0 +1,86 @@
+"""From-scratch PyTorch GRPO (RLVR), DPO, and SimPO LLM post-training lab."""
+
+from post_training_lab.losses import (
+    DPOLossOutput,
+    GRPOLossOutput,
+    SimPOLossOutput,
+    compute_group_advantages,
+    compute_per_token_logprobs,
+    compute_sequence_logprobs,
+    dpo_loss,
+    grpo_loss,
+    simpo_loss,
+)
+from post_training_lab.metrics import (
+    ComparisonRow,
+    evaluate_pass_at_k,
+    format_comparison_markdown,
+    pass_at_k,
+)
+from post_training_lab.model import ModelConfig, RolloutBatch, SimpleTokenizer, TinyCausalLM
+from post_training_lab.trainers import (
+    DPOConfig,
+    DPOTrainer,
+    DPOTrainingSummary,
+    GRPOConfig,
+    GRPOTrainer,
+    GRPOTrainingSummary,
+    PreferenceExample,
+    RLVRPrompt,
+    sft_warmup,
+)
+from post_training_lab.trl_recipes import (
+    TRLPostTrainingRecipe,
+    build_trl_config_kwargs,
+    format_accelerate_launch_command,
+    instantiate_trl_config,
+    load_trl_recipe,
+)
+from post_training_lab.verifiers import (
+    CompositeVerifier,
+    FormatAndMathVerifier,
+    JsonSchemaVerifier,
+    ToolCallVerifier,
+    VerificationResult,
+    Verifier,
+)
+
+__all__ = [
+    "ComparisonRow",
+    "CompositeVerifier",
+    "DPOConfig",
+    "DPOLossOutput",
+    "DPOTrainer",
+    "DPOTrainingSummary",
+    "FormatAndMathVerifier",
+    "GRPOConfig",
+    "GRPOLossOutput",
+    "GRPOTrainer",
+    "GRPOTrainingSummary",
+    "JsonSchemaVerifier",
+    "ModelConfig",
+    "PreferenceExample",
+    "RLVRPrompt",
+    "RolloutBatch",
+    "SimPOLossOutput",
+    "SimpleTokenizer",
+    "TRLPostTrainingRecipe",
+    "TinyCausalLM",
+    "ToolCallVerifier",
+    "VerificationResult",
+    "Verifier",
+    "build_trl_config_kwargs",
+    "compute_group_advantages",
+    "compute_per_token_logprobs",
+    "compute_sequence_logprobs",
+    "dpo_loss",
+    "evaluate_pass_at_k",
+    "format_accelerate_launch_command",
+    "format_comparison_markdown",
+    "grpo_loss",
+    "instantiate_trl_config",
+    "load_trl_recipe",
+    "pass_at_k",
+    "sft_warmup",
+    "simpo_loss",
+]

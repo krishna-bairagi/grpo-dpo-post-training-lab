@@ -1,0 +1,40 @@
+# Production multi-GPU DPO recipe for Qwen2.5-7B-Instruct on 8x A100/H100
+algorithm: dpo
+num_gpus: 8
+seed: 42
+
+model:
+  model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+  torch_dtype: bfloat16
+  attn_implementation: flash_attention_2
+  trust_remote_code: false
+
+lora:
+  enabled: true
+  r: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+
+dataset:
+  name: HuggingFaceH4/ultrafeedback_binarized
+  split: train_prefs
+  eval_split: test_prefs
+  max_prompt_length: 1024
+  max_completion_length: 1024
+
+dpo:
+  output_dir: outputs/dpo-qwen2.5-7b
+  learning_rate: 5.0e-7
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.10
+  num_train_epochs: 1.0
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  beta: 0.1
+  loss_type: sigmoid
+  label_smoothing: 0.0
+  bf16: true
+  gradient_checkpointing: true
+  logging_steps: 10
+  save_steps: 200
+  report_to: wandb

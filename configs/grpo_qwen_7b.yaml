@@ -1,0 +1,52 @@
+# Production multi-GPU GRPO (RLVR) recipe for Qwen2.5-7B-Instruct on 8x A100/H100
+algorithm: grpo
+num_gpus: 8
+seed: 42
+
+model:
+  model_name_or_path: Qwen/Qwen2.5-7B-Instruct
+  torch_dtype: bfloat16
+  attn_implementation: flash_attention_2
+  trust_remote_code: false
+
+lora:
+  enabled: true
+  r: 32
+  lora_alpha: 64
+  lora_dropout: 0.05
+  target_modules:
+    - q_proj
+    - k_proj
+    - v_proj
+    - o_proj
+    - gate_proj
+    - up_proj
+    - down_proj
+
+dataset:
+  name: openai/gsm8k
+  split: train
+  eval_split: test
+  max_prompt_length: 1024
+  max_completion_length: 2048
+
+grpo:
+  output_dir: outputs/grpo-qwen2.5-7b-rlvr
+  learning_rate: 1.0e-6
+  lr_scheduler_type: cosine
+  warmup_ratio: 0.05
+  num_train_epochs: 1.0
+  per_device_train_batch_size: 2
+  gradient_accumulation_steps: 8
+  num_generations: 8
+  beta: 0.04
+  epsilon: 0.20
+  epsilon_high: 0.28
+  temperature: 1.0
+  bf16: true
+  gradient_checkpointing: true
+  use_vllm: true
+  vllm_gpu_memory_utilization: 0.45
+  logging_steps: 5
+  save_steps: 100
+  report_to: wandb
