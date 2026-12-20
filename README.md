@@ -1,6 +1,30 @@
 # GRPO & DPO Post-Training Lab
 
+[![Python 3.11+](https://img.shields.io/badge/python-3.11%2B-blue.svg)](https://www.python.org/downloads/)
+[![PyTorch](https://img.shields.io/badge/PyTorch-2.2%2B-ee4c2c.svg)](https://pytorch.org/)
+[![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
+
 A clean, production-grade PyTorch implementation of modern LLM post-training objectives — **GRPO (Group Relative Policy Optimization with Verifiable Rewards / RLVR)**, **DPO (Direct Preference Optimization)**, and **SimPO (Simple Preference Optimization)** — complete with deterministic programmatic verifiers, unbiased `pass@k` evaluation, a fast RoPE `TinyCausalLM` for CPU/MPS experimentation, and validated Hugging Face `trl` multi-GPU recipes for A100/H100 clusters.
+
+<p align="center">
+  <img src="assets/demo.gif" alt="GRPO, DPO, and SimPO CPU benchmark demo" width="900" />
+</p>
+
+## One-Command Try & Install
+
+Run the GRPO (RLVR) CPU demo immediately with [`uvx`](https://docs.astral.sh/uv/) (zero clone required):
+
+```bash
+uvx --from git+https://github.com/krishna-bairagi/grpo-dpo-post-training-lab.git post-train grpo-demo --steps 30 --group-size 8
+```
+
+Or install directly via `pip`:
+
+```bash
+pip install git+https://github.com/krishna-bairagi/grpo-dpo-post-training-lab.git
+post-train dpo-demo
+post-train grpo-demo --steps 30 --group-size 8
+```
 
 ---
 
