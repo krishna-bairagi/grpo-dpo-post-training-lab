@@ -239,8 +239,18 @@ def grpo_loss(
         raise ValueError("policy_logps, old_logps, and ref_logps must share the same shape (B, T).")
 
     if advantages.ndim == 1:
+        if advantages.shape != (policy_logps.shape[0],):
+            raise ValueError(
+                f"1D advantages must have shape {(policy_logps.shape[0],)}, "
+                f"got {tuple(advantages.shape)}."
+            )
         adv = advantages.unsqueeze(-1).to(dtype=policy_logps.dtype, device=policy_logps.device)
     elif advantages.ndim == 2:
+        if advantages.shape not in (policy_logps.shape, (policy_logps.shape[0], 1)):
+            raise ValueError(
+                f"2D advantages must have shape {tuple(policy_logps.shape)} or "
+                f"{(policy_logps.shape[0], 1)}, got {tuple(advantages.shape)}."
+            )
         adv = advantages.to(dtype=policy_logps.dtype, device=policy_logps.device)
     else:
         raise ValueError(f"advantages must be 1D or 2D, got shape {tuple(advantages.shape)}.")
