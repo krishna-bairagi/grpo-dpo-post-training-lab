@@ -203,6 +203,56 @@ def test_grpo_loss_dapo_asymmetric_clip_higher_and_masking() -> None:
     assert math.isclose(policy_logps.grad[0, 2].item(), 0.0, abs_tol=1e-6)
 
 
+def test_grpo_loss_negative_advantage_lower_clip_and_2d_advantages() -> None:
+    old_logps = torch.zeros(1, 3)
+    ref_logps = torch.zeros(1, 3)
+    mask = torch.tensor([[1.0, 1.0, 1.0]])
+    # Per-token 2D negative advantages: lower bound is 1 - 0.2 = 0.8.
+    # Token 0: ratio = 0.85 (unclipped, grad > 0 pushes logp down since adv < 0)
+    # Token 1: ratio = 0.60 (clipped below 0.8 -> zero PG grad)
+    # Token 2: ratio = 1.50 (above upper bound, not lower-clipped for negative adv -> active grad)
+    ratios = torch.tensor([[0.85, 0.60, 1.50]])
+    policy_logps = torch.log(ratios).requires_grad_(True)
+    adv_2d = torch.tensor([[-1.0, -1.0, -0.5]])
+
+    out = grpo_loss(
+        policy_logps=policy_logps,
+        old_logps=old_logps,
+        ref_logps=ref_logps,
+        advantages=adv_2d,
+        response_mask=mask,
+        clip_eps_low=0.2,
+        clip_eps_high=0.28,
+        kl_beta=0.0,
+    )
+
+    expected_pg = -((-0.85) + (-0.80) + (-0.75)) / 3.0
+    assert math.isclose(out.policy_loss.item(), expected_pg, abs_tol=1e-5)
+
+    out.loss.backward()
+    assert policy_logps.grad is not None
+    assert policy_logps.grad[0, 0].item() > 0.0
+    assert math.isclose(policy_logps.grad[0, 1].item(), 0.0, abs_tol=1e-6)
+    assert policy_logps.grad[0, 2].item() > 0.0
+
+
+def test_grpo_loss_all_zero_mask_is_finite() -> None:
+    policy_logps = torch.randn(2, 4, requires_grad=True)
+    old_logps = policy_logps.detach().clone()
+    ref_logps = policy_logps.detach().clone()
+    out = grpo_loss(
+        policy_logps=policy_logps,
+        old_logps=old_logps,
+        ref_logps=ref_logps,
+        advantages=torch.tensor([1.0, -1.0]),
+        response_mask=torch.zeros(2, 4),
+    )
+    assert math.isclose(out.loss.item(), 0.0, abs_tol=1e-7)
+    out.loss.backward()
+    assert policy_logps.grad is not None
+    assert torch.all(policy_logps.grad == 0.0)
+
+
 def test_grpo_loss_rejects_invalid_shapes() -> None:
     with pytest.raises(ValueError):
         compute_group_advantages(torch.ones(5), group_size=2)
@@ -212,5 +262,21 @@ def test_grpo_loss_rejects_invalid_shapes() -> None:
             torch.zeros(2, 4),
             torch.zeros(2, 3),
             torch.zeros(2),
+            torch.ones(2, 3),
+        )
+    with pytest.raises(ValueError):
+        grpo_loss(
+            torch.zeros(2, 3),
+            torch.zeros(2, 3),
+            torch.zeros(2, 3),
+            torch.zeros(3),
+            torch.ones(2, 3),
+        )
+    with pytest.raises(ValueError):
+        grpo_loss(
+            torch.zeros(2, 3),
+            torch.zeros(2, 3),
+            torch.zeros(2, 3),
+            torch.zeros(2, 4),
             torch.ones(2, 3),
         )
